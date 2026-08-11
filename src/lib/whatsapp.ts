@@ -14,5 +14,5 @@ export function buildWhatsAppLink(phoneDigits: string, message: string): string 
 
 export function openWhatsApp(phoneDigits: string, message: string): void {
   const url = buildWhatsAppLink(phoneDigits, message);
-  window.open(url, "_blank", "noopener,noreferrer");
+  window.location.href = url;
 }
