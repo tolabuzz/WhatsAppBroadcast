@@ -11,8 +11,3 @@ export function buildWhatsAppLink(phoneDigits: string, message: string): string 
   }
   return `https://wa.me/?text=${text}`;
 }
-
-export function openWhatsApp(phoneDigits: string, message: string): void {
-  const url = buildWhatsAppLink(phoneDigits, message);
-  window.location.href = url;
-}

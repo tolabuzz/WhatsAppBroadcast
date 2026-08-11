@@ -7,7 +7,7 @@ import { ProgressBar } from "../components/ui/ProgressBar";
 import { ArrowLeft, Send, Check, SkipForward, Phone } from "../components/ui/icons";
 import { broadcastStats, markRecipientStatus } from "../db/broadcasts";
 import { personalizeMessage } from "../lib/personalize";
-import { openWhatsApp } from "../lib/whatsapp";
+import { buildWhatsAppLink } from "../lib/whatsapp";
 import { formatPhoneDisplay } from "../lib/phone";
 import { useToast } from "../components/ui/Toast";
 
@@ -106,18 +106,14 @@ export function BroadcastRunner() {
               </div>
             </div>
 
-            <Button
-              fullWidth
-              size="lg"
-              icon={<Send size={17} />}
-              onClick={() => {
-                openWhatsApp(current.phone, message);
-                setOpened(true);
-              }}
-              className="mb-3"
+            <a
+              href={buildWhatsAppLink(current.phone, message)}
+              onClick={() => setOpened(true)}
+              className="inline-flex items-center justify-center gap-2 w-full text-base px-5 py-3 rounded-xl font-medium transition-colors bg-brand text-white hover:bg-brand-dark active:bg-brand-dark shadow-sm mb-3"
             >
+              <Send size={17} />
               Open WhatsApp
-            </Button>
+            </a>
 
             {!opened && (
               <p className="text-xs text-ink-muted text-center mb-3">
