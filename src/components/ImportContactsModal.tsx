@@ -49,7 +49,7 @@ export function ImportContactsModal({ open, onClose, groups, lockGroupId, lockGr
       for (const header of parsed.extraHeaders) {
         if (next[header]) continue;
         const autoMatch = customFields?.find((f) => f.label.toLowerCase() === header.trim().toLowerCase());
-        next[header] = autoMatch ? { action: "existing", targetKey: autoMatch.key } : { action: "ignore" };
+        next[header] = autoMatch ? { action: "existing", targetKey: autoMatch.key } : { action: "new" };
       }
       return next;
     });
@@ -262,11 +262,14 @@ export function ImportContactsModal({ open, onClose, groups, lockGroupId, lockGr
                 {parsed.extraHeaders.length > 0 && (
                   <div>
                     <span className="block text-sm font-medium text-ink mb-1.5">
-                      Map extra columns to mail merge tags (optional)
+                      Extra columns will become mail merge tags
                     </span>
+                    <p className="text-xs text-ink-muted -mt-1 mb-1.5">
+                      Change any of these to "Don't import" if you don't want it saved.
+                    </p>
                     <div className="flex flex-col gap-2">
                       {parsed.extraHeaders.map((header) => {
-                        const mapping = columnMap[header] ?? { action: "ignore" as const };
+                        const mapping = columnMap[header] ?? { action: "new" as const };
                         const value =
                           mapping.action === "existing" && mapping.targetKey ? mapping.targetKey : mapping.action;
                         return (
