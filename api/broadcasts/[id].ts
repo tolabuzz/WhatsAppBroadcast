@@ -30,9 +30,10 @@ async function handleDuplicate(res: VercelResponse, owner: string, id: string) {
   const now = Date.now();
   const newId = uuidv4();
   const { rows: inserted } = await sql`
-    INSERT INTO broadcasts (id, owner_email, title, message_body, status, recipients, current_index, created_at, updated_at, source_group_ids)
+    INSERT INTO broadcasts (id, owner_email, title, message_body, status, recipients, current_index, created_at, updated_at, source_group_ids, attachment_data, attachment_name, attachment_type)
     VALUES (${newId}, ${owner}, ${`${original.title} (Copy)`}, ${original.messageBody}, 'draft',
-            ${JSON.stringify(recipients)}::jsonb, 0, ${now}, ${now}, ${toPgTextArray(original.sourceGroupIds ?? [])}::text[])
+            ${JSON.stringify(recipients)}::jsonb, 0, ${now}, ${now}, ${toPgTextArray(original.sourceGroupIds ?? [])}::text[],
+            ${original.attachmentData ?? null}, ${original.attachmentName ?? null}, ${original.attachmentType ?? null})
     RETURNING *
   `;
   res.status(201).json(broadcastFromRow(inserted[0]));

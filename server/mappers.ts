@@ -53,5 +53,8 @@ export function broadcastFromRow(row: Record<string, unknown>) {
     createdAt: Number(row.created_at),
     updatedAt: Number(row.updated_at),
     sourceGroupIds: (row.source_group_ids as string[] | null) ?? undefined,
+    attachmentName: (row.attachment_name as string | null) ?? undefined,
+    attachmentType: (row.attachment_type as string | null) ?? undefined,
+    attachmentData: (row.attachment_data as string | null) ?? undefined,
   };
 }

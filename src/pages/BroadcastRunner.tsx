@@ -4,10 +4,11 @@ import { useBroadcast } from "../hooks/useData";
 import { Button } from "../components/ui/Button";
 import { Avatar } from "../components/ui/Avatar";
 import { ProgressBar } from "../components/ui/ProgressBar";
-import { ArrowLeft, Send, Check, SkipForward, Phone } from "../components/ui/icons";
+import { ArrowLeft, Send, Check, SkipForward, Phone, Paperclip } from "../components/ui/icons";
 import { broadcastStats, markRecipientStatus } from "../db/broadcasts";
 import { personalizeMessage } from "../lib/personalize";
 import { buildWhatsAppLink } from "../lib/whatsapp";
+import { base64ToBlob } from "../lib/attachment";
 import { formatPhoneDisplay } from "../lib/phone";
 import { useToast } from "../components/ui/Toast";
 
@@ -47,6 +48,32 @@ export function BroadcastRunner() {
     if (lastActedIndex === null) return;
     await markRecipientStatus(broadcast!.id, lastActedIndex, "pending");
     setLastActedIndex(null);
+  }
+
+  async function handleShareAttachment() {
+    if (!broadcast?.attachmentData) return;
+    const type = broadcast.attachmentType || "application/octet-stream";
+    const name = broadcast.attachmentName || "attachment";
+    const blob = base64ToBlob(broadcast.attachmentData, type);
+    const file = new File([blob], name, { type });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: name });
+        return;
+      } catch {
+        return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -115,9 +142,23 @@ export function BroadcastRunner() {
               Open WhatsApp
             </a>
 
+            {broadcast.attachmentData && (
+              <Button
+                fullWidth
+                variant="outline"
+                icon={<Paperclip size={16} />}
+                onClick={handleShareAttachment}
+                className="mb-3"
+              >
+                Share {broadcast.attachmentName || "Attachment"}
+              </Button>
+            )}
+
             {!opened && (
               <p className="text-xs text-ink-muted text-center mb-3">
-                Tap Open WhatsApp, review the message, then send it manually.
+                {broadcast.attachmentData
+                  ? "Tap Open WhatsApp for the message, then Share to send the attachment in the same chat."
+                  : "Tap Open WhatsApp, review the message, then send it manually."}
               </p>
             )}
 
