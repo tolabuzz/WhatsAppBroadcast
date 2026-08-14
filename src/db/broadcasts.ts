@@ -18,9 +18,6 @@ export interface BroadcastInput {
   messageBody: string;
   recipients: BroadcastRecipient[];
   sourceGroupIds?: string[];
-  attachmentData?: string;
-  attachmentName?: string;
-  attachmentType?: string;
 }
 
 function invalidateBroadcasts() {

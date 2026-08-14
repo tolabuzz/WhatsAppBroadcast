@@ -70,9 +70,6 @@ export async function runMigrations(): Promise<void> {
     );
   `;
   await sql`CREATE INDEX IF NOT EXISTS broadcasts_owner_idx ON broadcasts(owner_email);`;
-  await sql`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS attachment_data TEXT;`;
-  await sql`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS attachment_name TEXT;`;
-  await sql`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS attachment_type TEXT;`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS accounts (

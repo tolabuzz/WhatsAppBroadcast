@@ -67,10 +67,6 @@ export interface Broadcast {
   createdAt: number;
   updatedAt: number;
   sourceGroupIds?: string[];
-  attachmentName?: string;
-  attachmentType?: string;
-  /** Base64-encoded file data; only present when a single broadcast is fetched, not in list responses. */
-  attachmentData?: string;
 }
 
 export interface ImportRow {

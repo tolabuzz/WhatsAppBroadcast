@@ -16,13 +16,10 @@ import {
   Check,
   Send,
   FileSpreadsheet,
-  Paperclip,
-  X,
 } from "../components/ui/icons";
 import { personalizeMessage } from "../lib/personalize";
 import { parseContactFile, downloadContactTemplate, type ParsedImport } from "../lib/importContacts";
 import { normalizePhone, isValidPhoneDigits } from "../lib/phone";
-import { readFileAsBase64, MAX_ATTACHMENT_BYTES, type ReadAttachment } from "../lib/attachment";
 import { createBroadcast, recipientFromContact } from "../db/broadcasts";
 import { useToast } from "../components/ui/Toast";
 import type { BroadcastRecipient, Contact } from "../types";
@@ -52,8 +49,6 @@ export function BroadcastNew() {
   const [parsedUpload, setParsedUpload] = useState<ParsedImport | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [messageBody, setMessageBody] = useState("");
-  const [attachment, setAttachment] = useState<ReadAttachment | null>(null);
-  const [attachmentError, setAttachmentError] = useState("");
   const [previewIndex, setPreviewIndex] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -115,19 +110,6 @@ export function BroadcastNew() {
     }
   }
 
-  async function handleAttachmentFile(file: File) {
-    setAttachmentError("");
-    if (file.size > MAX_ATTACHMENT_BYTES) {
-      setAttachmentError("File is too large. Please use something under 3MB.");
-      return;
-    }
-    try {
-      setAttachment(await readFileAsBase64(file));
-    } catch (err) {
-      setAttachmentError((err as Error).message);
-    }
-  }
-
   function insertPlaceholder(token: string) {
     setMessageBody((prev) => `${prev}${prev && !prev.endsWith(" ") && !prev.endsWith("\n") ? " " : ""}${token}`);
   }
@@ -144,9 +126,6 @@ export function BroadcastNew() {
           messageBody,
           recipients,
           sourceGroupIds: selectedGroupIds,
-          attachmentData: attachment?.data,
-          attachmentName: attachment?.name,
-          attachmentType: attachment?.type,
         },
         startNow ? "active" : "draft",
       );
@@ -345,44 +324,6 @@ export function BroadcastNew() {
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div>
-              <span className="flex items-center gap-1 text-xs font-medium text-ink-muted mb-1.5">
-                <Paperclip size={13} /> Attachment (optional)
-              </span>
-              {attachment ? (
-                <div className="flex items-center gap-2.5 rounded-xl bg-surface-muted px-3.5 py-2.5">
-                  <Paperclip size={16} className="text-brand-dark shrink-0" />
-                  <span className="text-sm text-ink truncate flex-1">{attachment.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => setAttachment(null)}
-                    className="p-1 rounded-full hover:bg-black/10 text-ink-muted shrink-0"
-                    aria-label="Remove attachment"
-                  >
-                    <X size={15} />
-                  </button>
-                </div>
-              ) : (
-                <label className="flex items-center gap-2 text-xs font-medium text-brand-dark bg-brand-pale rounded-lg px-3 py-2 w-fit cursor-pointer hover:bg-[#c9edb0]">
-                  <Upload size={14} />
-                  Attach a file
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleAttachmentFile(f);
-                    }}
-                  />
-                </label>
-              )}
-              {attachmentError && <p className="text-xs text-danger mt-1.5">{attachmentError}</p>}
-              <p className="text-xs text-ink-muted mt-1.5">
-                Sent as a separate step after opening WhatsApp — the recipient's app doesn't let a link attach a
-                file to the message automatically.
-              </p>
             </div>
 
             {recipients.length > 0 && messageBody && (
