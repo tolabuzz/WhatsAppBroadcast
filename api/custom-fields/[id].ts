@@ -3,7 +3,7 @@ import { sql } from "../../server/db.js";
 import { getIdParam, getOwnerEmail, withErrorHandling } from "../../server/http.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
   const id = getIdParam(req);
 
   if (req.method === "DELETE") {

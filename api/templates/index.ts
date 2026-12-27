@@ -5,7 +5,7 @@ import { getOwnerEmail, withErrorHandling } from "../../server/http.js";
 import { templateFromRow } from "../../server/mappers.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
 
   if (req.method === "GET") {
     const { rows } = await sql`

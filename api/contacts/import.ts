@@ -17,7 +17,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(405).json({ error: "Method not allowed" });
     return;
   }
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
   const body = req.body as { rows: ImportRow[]; groupIds?: string[] };
   const newGroupIds = body.groupIds ?? [];
 
@@ -53,7 +53,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
           group_ids = ${toPgTextArray(mergedGroupIds)}::text[],
           custom_data = custom_data || ${JSON.stringify(customData)}::jsonb,
           updated_at = ${now}
-        WHERE id = ${match.id}
+        WHERE id = ${match.id} AND owner_email = ${owner}
       `;
       updated++;
     } else {

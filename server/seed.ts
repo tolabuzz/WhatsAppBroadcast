@@ -24,18 +24,23 @@ const STARTER_TEMPLATES: Array<{ name: string; category: string; body: string }>
   },
 ];
 
-/** Ensures the account row exists; seeds starter templates the first time this email is seen. */
-export async function ensureAccountSeeded(email: string): Promise<void> {
-  const existing = await sql`SELECT email FROM accounts WHERE email = ${email}`;
-  if (existing.rowCount && existing.rowCount > 0) return;
-
+/** Atomically creates a new authenticated account and its starter templates. Never reseeds a legacy account. */
+export async function createAccount(email: string, name: string, passwordHash: string): Promise<boolean> {
   const now = Date.now();
-  await sql`INSERT INTO accounts (email, created_at) VALUES (${email}, ${now}) ON CONFLICT DO NOTHING`;
-
-  for (const t of STARTER_TEMPLATES) {
-    await sql`
+  const templates = STARTER_TEMPLATES.map(t => ({ ...t, id: uuidv4() }));
+  const { rows } = await sql`
+    WITH created AS (
+      INSERT INTO accounts (email, name, password_hash, created_at)
+      VALUES (${email}, ${name}, ${passwordHash}, ${now})
+      ON CONFLICT (email) DO NOTHING RETURNING email
+    ), seeded AS (
       INSERT INTO templates (id, owner_email, name, category, body, created_at, updated_at)
-      VALUES (${uuidv4()}, ${email}, ${t.name}, ${t.category}, ${t.body}, ${now}, ${now})
-    `;
-  }
+      SELECT t.id, created.email, t.name, t.category, t.body, ${now}, ${now}
+      FROM created CROSS JOIN jsonb_to_recordset(${JSON.stringify(templates)}::jsonb)
+        AS t(id text, name text, category text, body text)
+      RETURNING id
+    )
+    SELECT email FROM created
+  `;
+  return rows.length === 1;
 }

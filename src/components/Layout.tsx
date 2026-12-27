@@ -14,9 +14,13 @@ export function Layout() {
   const { email, logout } = useAccount();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
+  async function handleLogout() {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch {
+      window.alert("Unable to sign out. Please try again.");
+    }
   }
 
   return (

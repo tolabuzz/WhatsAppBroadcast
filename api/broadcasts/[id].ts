@@ -75,7 +75,7 @@ async function handleRecipientUpdate(req: VercelRequest, res: VercelResponse, ow
 }
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
   const id = getIdParam(req);
 
   if (req.method === "GET") {

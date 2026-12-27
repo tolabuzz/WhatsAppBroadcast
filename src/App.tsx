@@ -5,7 +5,7 @@ import { RequireAccount } from "./components/RequireAccount";
 import { ToastProvider } from "./components/ui/Toast";
 import { AccountProvider } from "./context/AccountContext";
 import { queryClient } from "./lib/queryClient";
-import { Login } from "./pages/Login";
+import { Login, Signup, Activate } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { Contacts } from "./pages/Contacts";
 import { Groups } from "./pages/Groups";
@@ -23,6 +23,8 @@ function App() {
         <ToastProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/activate" element={<Activate />} />
             <Route element={<RequireAccount />}>
               <Route element={<Layout />}>
                 <Route path="/" element={<Dashboard />} />

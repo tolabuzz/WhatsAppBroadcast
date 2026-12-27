@@ -1,37 +1,50 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { apiFetch } from "../lib/apiClient";
+import { apiRequest, LEGACY_EMAIL_KEY, SESSION_EXPIRED_EVENT } from "../lib/apiClient";
+import { queryClient } from "../lib/queryClient";
 
-const STORAGE_KEY = "broadcast_account_email";
-
+type AuthAction = "signin" | "signup" | "activate";
+interface Credentials { email: string; password: string; name?: string; code?: string }
 interface AccountContextValue {
   email: string | null;
-  login: (email: string) => void;
-  logout: () => void;
+  initializing: boolean;
+  authenticate: (action: AuthAction, credentials: Credentials) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AccountContext = createContext<AccountContextValue | null>(null);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const [email, setEmail] = useState<string | null>(() => localStorage.getItem(STORAGE_KEY));
+  const [email, setEmail] = useState<string | null>(null);
+  const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
-    if (email) {
-      apiFetch("/account/init", { method: "POST" }).catch(() => {});
-    }
-  }, [email]);
+    let active = true;
+    apiRequest<{ email: string }>("/account/init")
+      .then(data => { if (active) setEmail(data.email); })
+      .catch(() => { if (active) setEmail(null); })
+      .finally(() => { if (active) setInitializing(false); });
+    const expire = () => { queryClient.clear(); setEmail(null); };
+    window.addEventListener(SESSION_EXPIRED_EVENT, expire);
+    return () => { active = false; window.removeEventListener(SESSION_EXPIRED_EVENT, expire); };
+  }, []);
 
-  function login(newEmail: string) {
-    const normalized = newEmail.trim().toLowerCase();
-    localStorage.setItem(STORAGE_KEY, normalized);
-    setEmail(normalized);
+  async function authenticate(action: AuthAction, credentials: Credentials) {
+    const data = await apiRequest<{ email: string }>("/account/init", {
+      method: "POST",
+      body: JSON.stringify({ action, ...credentials }),
+    });
+    queryClient.clear();
+    localStorage.setItem(LEGACY_EMAIL_KEY, data.email);
+    setEmail(data.email);
   }
 
-  function logout() {
-    localStorage.removeItem(STORAGE_KEY);
+  async function logout() {
+    await apiRequest<void>("/account/init", { method: "POST", body: JSON.stringify({ action: "logout" }) });
+    queryClient.clear();
     setEmail(null);
   }
 
-  return <AccountContext.Provider value={{ email, login, logout }}>{children}</AccountContext.Provider>;
+  return <AccountContext.Provider value={{ email, initializing, authenticate, logout }}>{children}</AccountContext.Provider>;
 }
 
 export function useAccount() {

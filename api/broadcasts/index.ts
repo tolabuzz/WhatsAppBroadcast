@@ -14,7 +14,7 @@ interface BroadcastRecipient {
 }
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
 
   if (req.method === "GET") {
     const { rows } = await sql`

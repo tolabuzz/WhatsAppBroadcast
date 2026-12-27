@@ -7,7 +7,7 @@ import { groupFromRow } from "../../server/mappers.js";
 const GROUP_COLORS = ["#128C7E", "#25D366", "#075E54", "#34B7F1", "#D97706", "#8B5CF6", "#EC4899"];
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
 
   if (req.method === "GET") {
     const { rows } = await sql`SELECT * FROM groups WHERE owner_email = ${owner} ORDER BY name ASC`;

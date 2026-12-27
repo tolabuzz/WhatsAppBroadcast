@@ -4,7 +4,7 @@ import { getIdParam, getOwnerEmail, withErrorHandling } from "../../server/http.
 import { groupFromRow } from "../../server/mappers.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  const owner = getOwnerEmail(req);
+  const owner = await getOwnerEmail(req);
   const id = getIdParam(req);
 
   if (req.method === "PATCH") {
