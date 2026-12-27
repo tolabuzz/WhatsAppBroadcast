@@ -37,7 +37,9 @@ test("password hashing is salted, verifies correct passwords and rejects others"
   assert.equal(await auth.verifyPassword(password, a), true);
   assert.equal(await auth.verifyPassword(password + "x", a), false);
   assert.equal(await auth.verifyPassword(password, null), false);
-  assert.equal(auth.validPassword("short"), false);
+  assert.equal(auth.validPassword("short"), true);
+  assert.equal(auth.validPassword(""), false);
+  assert.equal(auth.validPassword("x".repeat(129)), false);
 });
 
 test("legacy activation accepts only the precise high-entropy code", () => {

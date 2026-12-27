@@ -15,7 +15,7 @@ function PasswordField({ label, id, value, onChange, isNew }: { label: string; i
       <div className="relative">
         <input id={id} name={id} type={visible ? "text" : "password"} value={value}
           onChange={e => onChange(e.target.value)} autoComplete={isNew ? "new-password" : "current-password"}
-          required minLength={isNew ? 12 : undefined} maxLength={128}
+          required maxLength={128}
           className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 pr-20 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-light transition-shadow" />
         <button type="button" aria-controls={id} aria-label={(visible ? "Hide " : "Show ") + label.toLowerCase()}
           onClick={() => setVisible(v => !v)}
@@ -74,7 +74,6 @@ function AuthForm({ mode }: { mode: Mode }) {
           <PasswordField label="Password" id="password" value={password} onChange={setPassword} isNew={isNew} />
           {isNew && <>
             <PasswordField label="Confirm password" id="confirm-password" value={confirm} onChange={setConfirm} isNew />
-            <p className="text-xs text-ink-muted -mt-2">Use at least 12 characters.</p>
           </>}
           {error && <div role="alert" className="text-sm text-danger">{error}</div>}
           <Button type="submit" fullWidth size="lg" disabled={loading}>

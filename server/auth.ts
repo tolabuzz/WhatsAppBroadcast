@@ -14,7 +14,7 @@ export function digest(value: string): string {
 }
 
 export function validPassword(value: unknown): value is string {
-  return typeof value === "string" && value.length >= 12 && value.length <= 128;
+  return typeof value === "string" && value.length > 0 && value.length <= 128;
 }
 
 function derive(password: string, salt: Buffer): Promise<Buffer> {

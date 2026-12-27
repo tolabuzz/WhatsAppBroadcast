@@ -23,8 +23,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
   if (typeof body?.email !== "string" || body.email.length > 254 || !isValidEmail(body.email)) throw new ApiError(400, "Enter a valid email address.");
   const email = normalizeEmail(body.email);
   const password = body.password;
-  if (typeof password !== "string" || password.length < 1 || password.length > 128) throw new ApiError(400, "Enter a password.");
-  if (action !== "signin" && !validPassword(password)) throw new ApiError(400, "Use a password between 12 and 128 characters.");
+  if (!validPassword(password)) throw new ApiError(400, "Enter a password of up to 128 characters.");
   await runMigrations();
   if (!await withinRateLimit(req, email, action)) throw new ApiError(429, "Too many attempts. Please try again in 15 minutes.");
 
