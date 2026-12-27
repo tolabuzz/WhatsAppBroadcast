@@ -4,9 +4,6 @@ import { sql } from "./db.js";
 
 const COOKIE = "__Host-wb_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
-// The high-entropy, single-use activation code is never stored in plaintext.
-const LEGACY_ACTIVATION_HASH = process.env.WB_ACTIVATION_CODE_HASH ?? "0acc05e4c369e8ee71ca356deec9070bf5259f6969da1e3f9d2a0012f87f0f2e";
-export const ACTIVATION_HASH = LEGACY_ACTIVATION_HASH;
 const params = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 
 export function digest(value: string): string {
@@ -34,13 +31,6 @@ export async function verifyPassword(password: string, stored: unknown): Promise
   const valid = version === "scrypt-v1" && /^[0-9a-f]{32}$/.test(salt ?? "") && /^[0-9a-f]{128}$/.test(expected ?? "");
   const calculated = await derive(password, valid ? Buffer.from(salt, "hex") : Buffer.alloc(16));
   return valid && timingSafeEqual(calculated, Buffer.from(expected, "hex"));
-}
-
-export function validActivationCode(value: unknown): boolean {
-  if (typeof value !== "string" || !/^[0-9a-f]{40}$/i.test(value.trim())) return false;
-  const configured = LEGACY_ACTIVATION_HASH;
-  return /^[0-9a-f]{64}$/.test(configured) &&
-    timingSafeEqual(Buffer.from(digest(value.trim().toLowerCase()), "hex"), Buffer.from(configured, "hex"));
 }
 
 export function getSessionToken(req: VercelRequest): string | null {

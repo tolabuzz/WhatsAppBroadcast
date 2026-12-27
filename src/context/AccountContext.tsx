@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { apiRequest, LEGACY_EMAIL_KEY, SESSION_EXPIRED_EVENT } from "../lib/apiClient";
 import { queryClient } from "../lib/queryClient";
 
-type AuthAction = "signin" | "signup" | "activate";
-interface Credentials { email: string; password: string; name?: string; code?: string }
+type AuthAction = "signin" | "signup";
+interface Credentials { email: string; password: string; name?: string }
 interface AccountContextValue {
   email: string | null;
   initializing: boolean;

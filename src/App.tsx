@@ -1,11 +1,11 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Layout } from "./components/Layout";
 import { RequireAccount } from "./components/RequireAccount";
 import { ToastProvider } from "./components/ui/Toast";
 import { AccountProvider } from "./context/AccountContext";
 import { queryClient } from "./lib/queryClient";
-import { Login, Signup, Activate } from "./pages/Login";
+import { Login, Signup } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { Contacts } from "./pages/Contacts";
 import { Groups } from "./pages/Groups";
@@ -24,7 +24,7 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/activate" element={<Activate />} />
+            <Route path="/activate" element={<Navigate to="/login" replace />} />
             <Route element={<RequireAccount />}>
               <Route element={<Layout />}>
                 <Route path="/" element={<Dashboard />} />

@@ -1,6 +1,5 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,8 +21,6 @@ export async function sql(strings,...values){
   return {rows:[]};
 }
 `);
-const code = "a".repeat(40);
-process.env.WB_ACTIVATION_CODE_HASH = createHash("sha256").update(code).digest("hex");
 const auth = await import(pathToFileURL(join(dir, "auth.js")));
 const http = await import(pathToFileURL(join(dir, "http.js")));
 const db = await import(pathToFileURL(join(dir, "db.js")));
@@ -42,10 +39,11 @@ test("password hashing is salted, verifies correct passwords and rejects others"
   assert.equal(auth.validPassword("x".repeat(129)), false);
 });
 
-test("legacy activation accepts only the precise high-entropy code", () => {
-  assert.equal(auth.validActivationCode(code), true);
-  assert.equal(auth.validActivationCode("b".repeat(40)), false);
-  assert.equal(auth.validActivationCode(""), false);
+test("legacy activation is retired and no longer exposed in the login UI", () => {
+  const route=readFileSync(new URL("../api/account/init.ts", import.meta.url),"utf8");
+  assert.match(route,/action === "activate"\) throw new ApiError\(410/);
+  const login=readFileSync(new URL("../src/pages/Login.tsx", import.meta.url),"utf8");
+  assert.doesNotMatch(login,/Activate your existing account|One-time activation code/);
 });
 
 test("email header alone cannot authenticate", async () => {
@@ -76,12 +74,10 @@ test("protected data endpoints all await verified identity", () => {
   }
 });
 
-test("migration is additive and activation changes credentials only", () => {
+test("migration remains additive and API does not change existing data", () => {
   const migration=readFileSync(new URL("../server/migrate.ts", import.meta.url),"utf8");
   assert.doesNotMatch(migration,/\b(DROP|TRUNCATE|DELETE FROM|UPDATE)\b/i);
   for(const table of ["contacts","groups","templates","broadcasts","custom_fields"]) assert.ok(migration.includes("SELECT owner_email FROM "+table));
   const route=readFileSync(new URL("../api/account/init.ts", import.meta.url),"utf8");
-  assert.match(route,/ON CONFLICT \(code_hash\) DO NOTHING/);
-  assert.match(route,/UPDATE accounts SET password_hash/);
   assert.doesNotMatch(route,/UPDATE (contacts|groups|templates|broadcasts|custom_fields)/);
 });

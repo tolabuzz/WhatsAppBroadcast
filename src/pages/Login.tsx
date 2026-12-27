@@ -5,7 +5,7 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { LEGACY_EMAIL_KEY } from "../lib/apiClient";
 
-type Mode = "signin" | "signup" | "activate";
+type Mode = "signin" | "signup";
 
 function PasswordField({ label, id, value, onChange, isNew }: { label: string; id: string; value: string; onChange: (v: string) => void; isNew: boolean }) {
   const [visible, setVisible] = useState(false);
@@ -35,7 +35,6 @@ function AuthForm({ mode }: { mode: Mode }) {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -45,7 +44,7 @@ function AuthForm({ mode }: { mode: Mode }) {
     if (isNew && password !== confirm) { setError("Passwords do not match."); return; }
     setLoading(true);
     try {
-      await authenticate(mode, { email: email.trim(), password, ...(mode === "signup" ? { name } : {}), ...(mode === "activate" ? { code: code.trim() } : {}) });
+      await authenticate(mode, { email: email.trim(), password, ...(mode === "signup" ? { name } : {}) });
       navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't reach the server. Please try again.");
@@ -54,8 +53,8 @@ function AuthForm({ mode }: { mode: Mode }) {
 
   if (initializing) return <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted" role="status">Checking your session…</div>;
   if (signedIn) return <Navigate to="/" replace />;
-  const title = mode === "signup" ? "Create your account" : mode === "activate" ? "Activate your existing account" : "Welcome back";
-  const subtitle = mode === "activate" ? "Set a password using your existing email and one-time activation code. Your data stays in the same account." : mode === "signup" ? "Create your Broadcast account." : "Sign in to your Broadcast account.";
+  const title = mode === "signup" ? "Create your account" : "Welcome back";
+  const subtitle = mode === "signup" ? "Create your Broadcast account." : "Sign in to your Broadcast account.";
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-8 bg-surface-muted">
@@ -69,19 +68,16 @@ function AuthForm({ mode }: { mode: Mode }) {
           {mode === "signup" && <Input label="Full name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required maxLength={100} />}
           <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={email}
             onChange={e => setEmail(e.target.value)} required maxLength={254} autoCapitalize="none" />
-          {mode === "activate" && <Input label="One-time activation code" autoComplete="off" spellCheck={false} autoCapitalize="none" required
-            value={code} onChange={e => setCode(e.target.value)} maxLength={80} />}
           <PasswordField label="Password" id="password" value={password} onChange={setPassword} isNew={isNew} />
           {isNew && <>
             <PasswordField label="Confirm password" id="confirm-password" value={confirm} onChange={setConfirm} isNew />
           </>}
           {error && <div role="alert" className="text-sm text-danger">{error}</div>}
           <Button type="submit" fullWidth size="lg" disabled={loading}>
-            {loading ? "Please wait…" : mode === "signup" ? "Create account" : mode === "activate" ? "Set password and sign in" : "Sign in"}
+            {loading ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
           </Button>
           {mode === "signin" ? <>
             <p className="text-sm text-ink-muted text-center">New to Broadcast? <Link to="/signup" className="font-semibold text-brand-dark hover:underline">Create an account</Link></p>
-            <p className="text-xs text-ink-muted text-center">Used Broadcast before passwords were introduced? <Link to="/activate" className="font-semibold text-brand-dark hover:underline">Activate your existing account</Link></p>
           </> : <p className="text-sm text-ink-muted text-center">Already have a password? <Link to="/login" className="font-semibold text-brand-dark hover:underline">Sign in</Link></p>}
         </form>
       </div>
@@ -91,4 +87,3 @@ function AuthForm({ mode }: { mode: Mode }) {
 
 export function Login() { return <AuthForm mode="signin" />; }
 export function Signup() { return <AuthForm mode="signup" />; }
-export function Activate() { return <AuthForm mode="activate" />; }
